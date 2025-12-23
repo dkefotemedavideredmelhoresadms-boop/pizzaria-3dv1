@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pizzaria 3D Security</title>
+    <style>
+        body { margin: 0; overflow: hidden; }
+        #controls { position: absolute; bottom: 20px; left: 20px; display: flex; gap: 10px; }
+        .btn { width: 60px; height: 60px; background: rgba(255,255,255,0.5); border-radius: 50%; border: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="controls">
+        <button class="btn" id="up">↑</button>
+        <button class="btn" id="down">↓</button>
+        <button class="btn" id="left">←</button>
+        <button class="btn" id="right">→</button>
+    </div>
+
+    <script type="module">
+        import * as THREE from 'https://cdn.skypack.dev/three@0.136.0';
+
+        // 1. Cena Básica
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x111111); // Sala escura
+
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 2. Chão da Pizzaria (Simples)
+        const geometry = new THREE.PlaneGeometry(20, 20);
+        const material = new THREE.MeshStandardMaterial({ color: 0x444444 });
+        const floor = new THREE.Mesh(geometry, material);
+        floor.rotation.x = -Math.PI / 2;
+        scene.add(floor);
+
+        // 3. Luz da Sala de Segurança
+        const light = new THREE.PointLight(0xffffff, 1, 10);
+        light.position.set(0, 2, 0);
+        scene.add(light);
+
+        camera.position.set(0, 1.6, 5); // Altura dos olhos
+
+        // 4. Lógica de Movimento
+        const move = { fwd: false, bck: false };
+        document.getElementById('up').ontouchstart = () => move.fwd = true;
+        document.getElementById('up').ontouchend = () => move.fwd = false;
+        // ... repetir para os outros botões
+
+        function animate() {
+            requestAnimationFrame(animate);
+            if(move.fwd) camera.translateZ(-0.1);
+            renderer.render(scene, camera);
+        }
+        animate();
+    </script>
+</body>
+</html>
